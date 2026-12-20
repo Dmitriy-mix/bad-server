@@ -29,11 +29,14 @@ services:
     restart: always
     build:
       context: backend
+      args:
+        NPM_REGISTRY: https://registry.npmmirror.com
     env_file:
       - backend/.env
     volumes:
       - ./backend/src:/app/src
       - public:/app/src/public
+      - /app/node_modules
     ports:
       - "127.0.0.1:3000:3000"
     networks:

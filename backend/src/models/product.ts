@@ -1,6 +1,7 @@
-import { unlink } from 'fs'
+import { constants } from 'fs'
+import { access, unlink } from 'fs/promises'
 import mongoose, { Document } from 'mongoose'
-import { join } from 'path'
+import { basename, join } from 'path'
 
 export interface IFile {
     fileName: string
@@ -13,6 +14,29 @@ export interface IProduct extends Document {
     category: string
     description: string
     price: number
+}
+
+const UUID_REGEX =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(png|jpg|jpeg|gif)$/i
+
+const UPLOAD_PATH = process.env.UPLOAD_PATH || ''
+
+async function safeUnlink(fileName: string): Promise<void> {
+    const safeName = basename(fileName)
+    if (safeName !== fileName || !UUID_REGEX.test(safeName)) {
+        return
+    }
+
+    const imagePath = join(__dirname, `../public/${UPLOAD_PATH}`, safeName)
+
+    try {
+        await access(imagePath, constants.F_OK)
+        await unlink(imagePath)
+    } catch (err) {
+        if (process.env.NODE_ENV !== 'production') {
+            console.error(err)
+        }
+    }
 }
 
 const cardsSchema = new mongoose.Schema<IProduct>(
@@ -29,7 +53,13 @@ const cardsSchema = new mongoose.Schema<IProduct>(
                 type: String,
                 required: [true, 'Поле "image.fileName" должно быть заполнено'],
             },
-            originalName: String,
+            originalName: {
+                type: String,
+                maxlength: [
+                    255,
+                    'Максимальная длина поля "originalName" - 255',
+                ],
+            },
         },
         category: {
             type: String,
@@ -37,10 +67,12 @@ const cardsSchema = new mongoose.Schema<IProduct>(
         },
         description: {
             type: String,
+            maxlength: [5000, 'Максимальная длина поля "description" - 5000'],
         },
         price: {
             type: Number,
             default: null,
+            min: [0, 'Цена не может быть отрицательной'],
         },
     },
     { versionKey: false }
@@ -48,24 +80,17 @@ const cardsSchema = new mongoose.Schema<IProduct>(
 
 cardsSchema.index({ title: 'text' })
 
-// Можно лучше: удалять старое изображением перед обновлением сущности
 cardsSchema.pre('findOneAndUpdate', async function deleteOldImage() {
     // @ts-ignore
     const updateImage = this.getUpdate().$set?.image
     const docToUpdate = await this.model.findOne(this.getQuery())
     if (updateImage && docToUpdate) {
-        unlink(
-            join(__dirname, `../public/${docToUpdate.image.fileName}`),
-            (err) => console.log(err)
-        )
+        await safeUnlink(docToUpdate.image.fileName)
     }
 })
 
-// Можно лучше: удалять файл с изображением после удаление сущности
 cardsSchema.post('findOneAndDelete', async (doc: IProduct) => {
-    unlink(join(__dirname, `../public/${doc.image.fileName}`), (err) =>
-        console.log(err)
-    )
+    await safeUnlink(doc.image.fileName)
 })
 
 export default mongoose.model<IProduct>('product', cardsSchema)

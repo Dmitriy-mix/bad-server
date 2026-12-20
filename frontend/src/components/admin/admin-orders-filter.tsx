@@ -6,6 +6,7 @@ import { AppRoute } from '../../utils/constants'
 import Filter from '../filter'
 import styles from './admin.module.scss'
 import { ordersFilterFields } from './helpers/ordersFilterFields'
+import { StatusType } from '@types'
 
 export default function AdminFilterOrders() {
     const navigate = useNavigate()
@@ -15,15 +16,35 @@ export default function AdminFilterOrders() {
     const { updateFilter, clearFilters } = useActionCreators(ordersActions)
     const filterOrderOption = useSelector(ordersSelector.selectFilterOption)
 
-    const handleFilter = (filters: Record<string, any>) => {
-        dispatch(updateFilter({ ...filters, status: filters.status.value }))
+    const handleFilter = (filters: Record<string, unknown>) => {
+        const statusRaw =
+            typeof filters.status === 'object' &&
+            filters.status !== null &&
+            'value' in filters.status
+                ? (filters.status as { value: unknown }).value
+                : filters.status
+
+        const status: StatusType | '' =
+            typeof statusRaw === 'string' ? (statusRaw as StatusType) : ''
+        dispatch(updateFilter({ ...filters, status }))
+
         const queryParams: { [key: string]: string } = {}
         Object.entries(filters).forEach(([key, value]) => {
             if (value) {
-                queryParams[key] =
-                    typeof value === 'object' ? value.value : value.toString()
+                if (
+                    typeof value === 'object' &&
+                    value !== null &&
+                    'value' in value
+                ) {
+                    queryParams[key] = String(
+                        (value as { value: unknown }).value
+                    )
+                } else {
+                    queryParams[key] = String(value)
+                }
             }
         })
+
         setSearchParams(queryParams)
         navigate(
             `${AppRoute.AdminOrders}?${new URLSearchParams(queryParams).toString()}`

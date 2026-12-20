@@ -18,6 +18,19 @@ import {
 } from '@types'
 import { getCookie, setCookie } from './cookie'
 
+let csrfToken: string | null = null
+
+async function getCsrfToken(): Promise<string> {
+    if (!csrfToken) {
+        const res = await fetch(`${API_URL}/auth/csrf-token`, {
+            credentials: 'include',
+        })
+        const data = await res.json()
+        csrfToken = data.csrfToken
+    }
+    return csrfToken as string
+}
+
 export const enum RequestStatus {
     Idle = 'idle',
     Loading = 'loading',
@@ -55,9 +68,21 @@ class Api {
 
     protected async request<T>(endpoint: string, options: RequestInit) {
         try {
+            const method = options.method?.toUpperCase() || 'GET'
+            const headers = {
+                ...(this.options.headers as Record<string, string>),
+                ...(options.headers as Record<string, string>),
+            }
+
+            if (method !== 'GET' && method !== 'HEAD') {
+                headers['X-CSRF-Token'] = await getCsrfToken()
+            }
+
             const res = await fetch(`${this.baseUrl}${endpoint}`, {
                 ...this.options,
                 ...options,
+                headers,
+                credentials: 'include',
             })
             return await this.handleResponse<T>(res)
         } catch (error) {
@@ -67,7 +92,7 @@ class Api {
 
     private refreshToken = () => {
         return this.request<UserResponseToken>('/auth/token', {
-            method: 'GET',
+            method: 'POST',
             credentials: 'include',
         })
     }
@@ -234,6 +259,9 @@ export class WebLarekAPI extends Api implements IWebLarekAPI {
                 'Content-Type': 'application/json',
             },
             credentials: 'include',
+        }).then((res) => {
+            csrfToken = null
+            return res
         })
     }
 
@@ -245,6 +273,9 @@ export class WebLarekAPI extends Api implements IWebLarekAPI {
                 'Content-Type': 'application/json',
             },
             credentials: 'include',
+        }).then((res) => {
+            csrfToken = null
+            return res
         })
     }
 
@@ -293,13 +324,15 @@ export class WebLarekAPI extends Api implements IWebLarekAPI {
 
     logoutUser = () => {
         return this.request<ServerResponse<unknown>>('/auth/logout', {
-            method: 'GET',
+            method: 'POST',
             credentials: 'include',
+        }).then((res) => {
+            csrfToken = null
+            return res
         })
     }
 
     createProduct = (data: Omit<IProduct, '_id'>) => {
-        console.log(data)
         return this.requestWithRefresh<IProduct>('/product', {
             method: 'POST',
             body: JSON.stringify(data),

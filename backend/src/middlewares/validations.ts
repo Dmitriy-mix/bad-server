@@ -2,7 +2,7 @@ import { Joi, celebrate } from 'celebrate'
 import { Types } from 'mongoose'
 
 // eslint-disable-next-line no-useless-escape
-export const phoneRegExp = /^(\+\d+)?(?:\s|-?|\(?\d+\)?)+$/
+export const phoneRegExp = /^\+?\d[\d\s()-]{5,20}$/
 
 export enum PaymentType {
     Card = 'card',
@@ -13,6 +13,8 @@ export enum PaymentType {
 export const validateOrderBody = celebrate({
     body: Joi.object().keys({
         items: Joi.array()
+            .min(1)
+            .max(100)
             .items(
                 Joi.string().custom((value, helpers) => {
                     if (Types.ObjectId.isValid(value)) {
@@ -102,7 +104,7 @@ export const validateObjId = celebrate({
 
 export const validateUserBody = celebrate({
     body: Joi.object().keys({
-        name: Joi.string().min(2).max(30).messages({
+        name: Joi.string().required().min(2).max(30).messages({
             'string.min': 'Минимальная длина поля "name" - 2',
             'string.max': 'Максимальная длина поля "name" - 30',
         }),

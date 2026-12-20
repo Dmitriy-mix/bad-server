@@ -71,7 +71,7 @@ export default function AdminEditProduct() {
                 title: currentProduct.title,
             })
         }
-    }, [currentProduct])
+    }, [currentProduct, setValuesForm, setSelectedCategory])
 
     const handleUpdateProduct = async () => {
         if (!selectedCategory) {
