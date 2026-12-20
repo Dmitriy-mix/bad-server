@@ -46,5 +46,17 @@ jobs:
       run: |
         docker ps -a
         docker logs --tail 80 $(docker ps -aq --filter name=backend) 2>&1
+    - name: Wait for API
+      run: |
+        for i in $(seq 1 60); do
+          code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1/api/auth/csrf-token || true)
+          if [ "$code" = "200" ]; then
+            echo "API готов, попытка $i"
+            exit 0
+          fi
+          sleep 2
+        done
+        echo "API не поднялся за 120 секунд"
+        exit 1
     - name: Run tests
       run: bash $DIR_TESTS/bin/run.sh
