@@ -26,7 +26,6 @@ if (
     )
 }
 
-// GET /product
 const getProducts = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { page = 1, limit = 5 } = req.query
@@ -57,7 +56,6 @@ const getProducts = async (req: Request, res: Response, next: NextFunction) => {
     }
 }
 
-// POST /product
 const createProduct = async (
     req: Request,
     res: Response,
@@ -100,7 +98,6 @@ const createProduct = async (
     }
 }
 
-// PATCH /product/:productId
 const updateProduct = async (
     req: Request,
     res: Response,
@@ -152,7 +149,6 @@ const updateProduct = async (
     }
 }
 
-// DELETE /product/:productId
 const deleteProduct = async (
     req: Request,
     res: Response,

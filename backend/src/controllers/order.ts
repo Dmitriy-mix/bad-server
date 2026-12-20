@@ -15,7 +15,6 @@ const ALLOWED_SORT_FIELDS = [
     'status',
 ]
 
-// GET /orders
 export const getOrders = async (
     req: Request,
     res: Response,
@@ -263,7 +262,6 @@ export const getOrdersCurrentUser = async (
     }
 }
 
-// GET order by number
 export const getOrderByNumber = async (
     req: Request,
     res: Response,
@@ -330,7 +328,6 @@ export const getOrderCurrentUserByNumber = async (
     }
 }
 
-// POST /order
 export const createOrder = async (
     req: Request,
     res: Response,
@@ -393,7 +390,6 @@ export const createOrder = async (
     }
 }
 
-// PATCH /order
 export const updateOrder = async (
     req: Request,
     res: Response,
@@ -434,7 +430,6 @@ export const updateOrder = async (
     }
 }
 
-// DELETE /order
 export const deleteOrder = async (
     req: Request,
     res: Response,

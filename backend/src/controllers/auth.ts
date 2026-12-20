@@ -10,7 +10,6 @@ import NotFoundError from '../errors/not-found-error'
 import UnauthorizedError from '../errors/unauthorized-error'
 import User from '../models/user'
 
-// POST /auth/login
 const login = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { email, password } = req.body
@@ -32,7 +31,6 @@ const login = async (req: Request, res: Response, next: NextFunction) => {
     }
 }
 
-// POST /auth/register
 const register = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { email, password, name } = req.body
@@ -64,7 +62,6 @@ const register = async (req: Request, res: Response, next: NextFunction) => {
     }
 }
 
-// GET /auth/user
 const getCurrentUser = async (
     _req: Request,
     res: Response,
@@ -122,7 +119,6 @@ const deleteRefreshTokenInUser = async (req: Request) => {
     return user
 }
 
-// POST /auth/logout
 const logout = async (req: Request, res: Response, next: NextFunction) => {
     try {
         await deleteRefreshTokenInUser(req)
@@ -139,7 +135,6 @@ const logout = async (req: Request, res: Response, next: NextFunction) => {
     }
 }
 
-// POST /auth/token
 const refreshAccessToken = async (
     req: Request,
     res: Response,

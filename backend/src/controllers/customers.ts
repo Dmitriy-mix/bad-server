@@ -15,7 +15,6 @@ const ALLOWED_SORT_FIELDS = [
     'email',
 ]
 
-// GET /customers
 export const getCustomers = async (
     req: Request,
     res: Response,
@@ -202,7 +201,6 @@ export const getCustomers = async (
     }
 }
 
-// GET /customers/:id
 export const getCustomerById = async (
     req: Request,
     res: Response,
@@ -221,7 +219,6 @@ export const getCustomerById = async (
     }
 }
 
-// PATCH /customers/:id
 export const updateCustomer = async (
     req: Request,
     res: Response,
@@ -253,7 +250,6 @@ export const updateCustomer = async (
     }
 }
 
-// DELETE /customers/:id
 export const deleteCustomer = async (
     req: Request,
     res: Response,
