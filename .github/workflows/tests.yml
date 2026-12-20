@@ -41,11 +41,6 @@ jobs:
       run: set -eu && git clone --depth 1 $REP_TESTS $DIR_TESTS
     - name: Start project
       run: bash $DIR_TESTS/bin/start_project.sh
-    - name: Debug backend
-      if: always()
-      run: |
-        docker ps -a
-        docker logs --tail 80 $(docker ps -aq --filter name=backend) 2>&1
     - name: Wait for API
       run: |
         for i in $(seq 1 60); do
@@ -58,5 +53,10 @@ jobs:
         done
         echo "API не поднялся за 120 секунд"
         exit 1
+    - name: Debug backend
+      if: always()
+      run: |
+        docker ps -a
+        docker logs --tail 80 $(docker ps -aq --filter name=backend) 2>&1
     - name: Run tests
       run: bash $DIR_TESTS/bin/run.sh
