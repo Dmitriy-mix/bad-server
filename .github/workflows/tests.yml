@@ -16,6 +16,23 @@ jobs:
     steps:
     - name: Set up GitHub Actions
       uses: actions/checkout@v4
+    - name: Create env files
+      run: |
+        cat > backend/.env <<EOF
+        PORT=3000
+        DB_ADDRESS=mongodb://root:example@mongo:27017/weblarek?authSource=admin
+        UPLOAD_PATH=images
+        UPLOAD_PATH_TEMP=temp
+        ORIGIN_ALLOW=http://127.0.0.1
+        AUTH_ACCESS_TOKEN_SECRET=${{ secrets.AUTH_ACCESS_TOKEN_SECRET }}
+        AUTH_REFRESH_TOKEN_SECRET=${{ secrets.AUTH_REFRESH_TOKEN_SECRET }}
+        CSRF_SECRET=${{ secrets.CSRF_SECRET }}
+        AUTH_ACCESS_TOKEN_EXPIRY=10y
+        AUTH_REFRESH_TOKEN_EXPIRY=10y
+        EOF
+        cat > frontend/.env <<EOF
+        VITE_API_ORIGIN=/api
+        EOF
     - name: Use Node.js 18.x
       uses: actions/setup-node@v4
       with:
