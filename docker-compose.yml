@@ -33,10 +33,6 @@ services:
         NPM_REGISTRY: https://registry.npmmirror.com
     env_file:
       - backend/.env
-    environment:
-      - AUTH_ACCESS_TOKEN_SECRET=${AUTH_ACCESS_TOKEN_SECRET}
-      - AUTH_REFRESH_TOKEN_SECRET=${AUTH_REFRESH_TOKEN_SECRET}
-      - CSRF_SECRET=${CSRF_SECRET}
     volumes:
       - ./backend/src:/app/src
       - public:/app/src/public
