@@ -1,3 +1,14 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - '**'
+    tags:
+      - '**'
+env:
+  DIR_TESTS: /tmp/tests-bad-server
+  REP_TESTS: https://git.sourcecraft.dev/practicum/tests-bad-server.git
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -28,3 +39,4 @@ jobs:
       run: bash "$DIR_TESTS/bin/start_project.sh"
     - name: Run tests
       run: bash "$DIR_TESTS/bin/run.sh"
+      
