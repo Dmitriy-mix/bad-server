@@ -8,72 +8,20 @@ on:
       - '**'
 env:
   DIR_TESTS: /tmp/tests-bad-server
-  REP_TESTS: https://practicum.gitlab.yandexcloud.net/Yandex-Practicum/tests-bad-server.git
-  REPO: ${{ github.event.repository.name }}
+  REP_TESTS: https://git.sourcecraft.dev/practicum/tests-bad-server.git
 jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
     - name: Set up GitHub Actions
       uses: actions/checkout@v4
-    - name: Create env files
-      run: |
-        cat > backend/.env <<EOF
-        PORT=3000
-        DB_ADDRESS=mongodb://root:example@mongo:27017/weblarek?authSource=admin
-        UPLOAD_PATH=images
-        UPLOAD_PATH_TEMP=temp
-        ORIGIN_ALLOW=http://127.0.0.1
-        AUTH_ACCESS_TOKEN_SECRET=$(openssl rand -hex 32)
-        AUTH_REFRESH_TOKEN_SECRET=$(openssl rand -hex 32)
-        CSRF_SECRET=$(openssl rand -hex 32)
-        AUTH_ACCESS_TOKEN_EXPIRY=10y
-        AUTH_REFRESH_TOKEN_EXPIRY=10y
-        EOF
-        cat > frontend/.env <<EOF
-        VITE_API_ORIGIN=/api
-        EOF
-        echo "--- проверка env ---"
-        grep -q '^AUTH_ACCESS_TOKEN_SECRET=..*' backend/.env && echo "access OK" || echo "access EMPTY"
-        grep -q '^AUTH_REFRESH_TOKEN_SECRET=..*' backend/.env && echo "refresh OK" || echo "refresh EMPTY"
-        grep -q '^CSRF_SECRET=..*' backend/.env && echo "csrf OK" || echo "csrf EMPTY"
-        wc -l backend/.env
-    - name: Use Node.js 18.x
+    - name: Use Node.js 22
       uses: actions/setup-node@v4
       with:
-        node-version: 18.x
+        node-version: '22.23.5'
     - name: Get testing lib
-      run: set -eu && git clone --depth 1 $REP_TESTS $DIR_TESTS
-    - name: Inject env_file into tests compose
-      run: |
-        sed -i '/^  backend:/a\    env_file:\n      - '"$GITHUB_WORKSPACE"'/backend/.env' $DIR_TESTS/data/docker-compose.yml
-        echo "--- проверка патча ---"
-        grep -A4 '^  backend:' $DIR_TESTS/data/docker-compose.yml
-
+      run: git clone --branch sprint-18-v1 --depth 1 "$REP_TESTS" "$DIR_TESTS" && git -C "$DIR_TESTS" log -1 --oneline
     - name: Start project
-      run: bash $DIR_TESTS/bin/start_project.sh
-    - name: Wait for API
-      run: |
-        for i in $(seq 1 60); do
-          code=$(curl -s -m 3 -o /dev/null -w "%{http_code}" http://127.0.0.1/api/auth/csrf-token || true)
-          if [ "$code" = "200" ]; then
-            echo "API готов, попытка $i"
-            exit 0
-          fi
-          sleep 2
-        done
-        echo "API не поднялся за 120 секунд"
-        exit 1
-    - name: Debug backend
-      if: always()
-      run: |
-        docker ps -a
-        echo "--- env файла на хосте (только счётчики) ---"
-        grep -c '^AUTH_ACCESS_TOKEN_SECRET=..*' backend/.env || echo "EMPTY in host file"
-        grep -c '^CSRF_SECRET=..*' backend/.env || echo "EMPTY in host file"
-        echo "--- переменные внутри контейнера ---"
-        docker exec bad-server-backend-1 sh -c 'printenv | grep -E "^(AUTH_ACCESS|AUTH_REFRESH|CSRF)" | sed "s/=.*/=<задана>/"' || echo "НЕТ переменных в контейнере"
-        echo "--- backend logs ---"
-        docker logs --tail 120 $(docker ps -aq --filter name=backend) 2>&1
+      run: bash "$DIR_TESTS/bin/start_project.sh"
     - name: Run tests
-      run: bash $DIR_TESTS/bin/run.sh
+      run: bash "$DIR_TESTS/bin/run.sh"
