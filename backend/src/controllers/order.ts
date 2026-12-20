@@ -22,6 +22,26 @@ export const getOrders = async (
     next: NextFunction
 ) => {
     try {
+        const queryKeys = [
+            'page',
+            'limit',
+            'sortField',
+            'sortOrder',
+            'status',
+            'totalAmountFrom',
+            'totalAmountTo',
+            'orderDateFrom',
+            'orderDateTo',
+            'search',
+        ]
+
+        for (const key of queryKeys) {
+            const value = req.query[key]
+            if (value !== undefined && typeof value !== 'string') {
+                return next(new BadRequestError('Невалидный параметр запроса'))
+            }
+        }
+
         const {
             page = 1,
             limit = 10,
@@ -36,7 +56,7 @@ export const getOrders = async (
         } = req.query
 
         const pageNum = Math.max(1, Number(page) || 1)
-        const limitNum = Math.min(100, Math.max(1, Number(limit) || 10))
+        const limitNum = Math.min(10, Math.max(1, Number(limit) || 10))
 
         const filters: QueryFilter<Partial<IOrder>> = {}
 
@@ -178,7 +198,7 @@ export const getOrdersCurrentUser = async (
         const { search, page = 1, limit = 5 } = req.query
 
         const pageNum = Math.max(1, Number(page) || 1)
-        const limitNum = Math.min(100, Math.max(1, Number(limit) || 10))
+        const limitNum = Math.min(10, Math.max(1, Number(limit) || 10))
 
         const options = {
             skip: (pageNum - 1) * limitNum,
@@ -349,13 +369,15 @@ export const createOrder = async (
             return next(new BadRequestError('Неверная сумма заказа'))
         }
 
+        const cleanComment = comment ? comment.replace(/</g, '&lt;').replace(/>/g, '&gt;') : comment
+
         const newOrder = new Order({
             totalAmount: total,
             products: items,
             payment,
             phone,
             email,
-            comment,
+            comment: cleanComment,
             customer: userId,
             deliveryAddress: address,
         })

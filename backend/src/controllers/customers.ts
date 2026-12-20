@@ -4,6 +4,7 @@ import NotFoundError from '../errors/not-found-error'
 import Order from '../models/order'
 import User, { IUser } from '../models/user'
 import escapeRegExp from '../utils/escapeRegExp'
+import BadRequestError from 'errors/bad-request-error'
 
 const ALLOWED_SORT_FIELDS = [
     'createdAt',
@@ -21,6 +22,29 @@ export const getCustomers = async (
     next: NextFunction
 ) => {
     try {
+        const queryKeys = [
+            'page',
+            'limit',
+            'sortField',
+            'sortOrder',
+            'registrationDateFrom',
+            'registrationDateTo',
+            'lastOrderDateFrom',
+            'lastOrderDateTo',
+            'totalAmountFrom',
+            'totalAmountTo',
+            'orderCountFrom',
+            'orderCountTo',
+            'search',
+        ]
+
+        for (const key of queryKeys) {
+            const value = req.query[key]
+            if (value !== undefined && typeof value !== 'string') {
+                return next(new BadRequestError('Невалидный параметр запроса'))
+            }
+        }
+
         const {
             page = 1,
             limit = 10,
@@ -38,7 +62,7 @@ export const getCustomers = async (
         } = req.query
 
         const pageNum = Math.max(1, Number(page) || 1)
-        const limitNum = Math.min(100, Math.max(1, Number(limit) || 10))
+        const limitNum = Math.min(10, Math.max(1, Number(limit) || 10))
 
         const filters: QueryFilter<Partial<IUser>> = {}
 

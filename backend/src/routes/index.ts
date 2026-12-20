@@ -13,9 +13,9 @@ const router = Router()
 
 router.use('/auth', authRouter)
 router.use('/product', productRouter)
-router.use('/order', auth, orderRouter)
+router.use('/order', auth, roleGuardMiddleware(Role.Admin), orderRouter)
+router.use('/customers', auth, roleGuardMiddleware(Role.Admin), customerRouter)
 router.use('/upload', auth, roleGuardMiddleware(Role.Admin), uploadRouter)
-router.use('/customers', auth, customerRouter)
 
 router.use((_req: Request, _res: Response, next: NextFunction) => {
     next(new NotFoundError('Маршрут не найден'))
