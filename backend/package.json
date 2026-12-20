@@ -25,16 +25,15 @@
     "@types/node": "^20.12.7",
     "@types/unique-slug": "^4.0.0",
     "@types/validator": "^13.11.9",
-    "@typescript-eslint/eslint-plugin": "^7.7.1",
-    "@typescript-eslint/parser": "^7.7.1",
-    "eslint": "^8.56.0",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "eslint": "^8.9.1",
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-import": "^2.29.1",
     "prettier": "^3.3.3",
     "ts-node": "^10.9.2",
-    "ts-node-dev": "^2.0.0",
-    "typescript": "^5.4.5"
+    "typescript": "5.4.5"
   },
   "dependencies": {
     "@types/jsonwebtoken": "^9.0.6",
@@ -61,7 +60,9 @@
   "overrides": {
     "body-parser": "^1.20.9",
     "lodash": "4.18.1",
-    "minimatch": "^11.0.1",
-    "glob": "^14.0.6"
+    "glob": "^14.0.6",
+    "eslint-plugin-import": {
+      "minimatch": "^5.1.6"
+    }
   }
 }

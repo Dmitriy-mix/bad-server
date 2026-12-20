@@ -21,28 +21,30 @@ export const getCustomers = async (
     next: NextFunction
 ) => {
     try {
-        const queryKeys = [
-            'page',
-            'limit',
-            'sortField',
-            'sortOrder',
-            'registrationDateFrom',
-            'registrationDateTo',
-            'lastOrderDateFrom',
-            'lastOrderDateTo',
-            'totalAmountFrom',
-            'totalAmountTo',
-            'orderCountFrom',
-            'orderCountTo',
-            'search',
-        ]
+       const queryKeys = [
+        'page',
+        'limit',
+        'sortField',
+        'sortOrder',
+        'registrationDateFrom',
+        'registrationDateTo',
+        'lastOrderDateFrom',
+        'lastOrderDateTo',
+        'totalAmountFrom',
+        'totalAmountTo',
+        'orderCountFrom',
+        'orderCountTo',
+        'search',
+    ]
 
-        for (const key of queryKeys) {
-            const value = req.query[key]
-            if (value !== undefined && typeof value !== 'string') {
-                return next(new BadRequestError('Невалидный параметр запроса'))
-            }
-        }
+    const hasInvalidQuery = queryKeys.some((key) => {
+        const value = req.query[key]
+        return value !== undefined && typeof value !== 'string'
+    })
+
+    if (hasInvalidQuery) {
+        return next(new BadRequestError('Невалидный параметр запроса'))
+    }
 
         const {
             page = 1,

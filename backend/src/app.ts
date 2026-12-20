@@ -21,7 +21,8 @@ app.set('trust proxy', 1)
 
 const limiter = rateLimit({
     windowMs: 60 * 1000,
-    max: 30,
+    max: 100,
+    skip: (req) => req.originalUrl.startsWith('/auth/csrf-token') || req.originalUrl.startsWith('/api/auth/csrf-token'),
     standardHeaders: true,
     legacyHeaders: false,
     message: { message: 'Слишком много запросов, попробуйте позже' },

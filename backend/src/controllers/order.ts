@@ -34,11 +34,13 @@ export const getOrders = async (
             'search',
         ]
 
-        for (const key of queryKeys) {
+        const hasInvalidQuery = queryKeys.some((key) => {
             const value = req.query[key]
-            if (value !== undefined && typeof value !== 'string') {
-                return next(new BadRequestError('Невалидный параметр запроса'))
-            }
+            return value !== undefined && typeof value !== 'string'
+        })
+
+        if (hasInvalidQuery) {
+            return next(new BadRequestError('Невалидный параметр запроса'))
         }
 
         const {
