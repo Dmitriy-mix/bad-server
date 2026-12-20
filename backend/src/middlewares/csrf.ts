@@ -4,7 +4,7 @@ export const { generateCsrfToken, doubleCsrfProtection } = doubleCsrf({
     getSecret: () =>
         process.env.CSRF_SECRET || 'csrf-secret-dev-change-me-32-chars-min',
     getSessionIdentifier: (req) => req.ip || 'anonymous',
-    cookieName: 'csrf-token',
+    cookieName: '_csrf',
     cookieOptions: {
         httpOnly: true,
         sameSite: 'lax',
