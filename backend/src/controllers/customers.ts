@@ -4,7 +4,7 @@ import NotFoundError from '../errors/not-found-error'
 import Order from '../models/order'
 import User, { IUser } from '../models/user'
 import escapeRegExp from '../utils/escapeRegExp'
-import BadRequestError from 'errors/bad-request-error'
+import BadRequestError from '../errors/bad-request-error'
 
 const ALLOWED_SORT_FIELDS = [
     'createdAt',
