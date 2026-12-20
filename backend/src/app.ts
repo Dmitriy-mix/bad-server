@@ -21,7 +21,7 @@ app.set('trust proxy', 1)
 
 const limiter = rateLimit({
     windowMs: 60 * 1000,
-    max: 100,
+    max: 30,
     standardHeaders: true,
     legacyHeaders: false,
     message: { message: 'Слишком много запросов, попробуйте позже' },
