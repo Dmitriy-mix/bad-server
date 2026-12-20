@@ -44,12 +44,18 @@ jobs:
         node-version: 18.x
     - name: Get testing lib
       run: set -eu && git clone --depth 1 $REP_TESTS $DIR_TESTS
+    - name: Inject env_file into tests compose
+      run: |
+        sed -i '/^  backend:/a\    env_file:\n      - '"$GITHUB_WORKSPACE"'/backend/.env' $DIR_TESTS/data/docker-compose.yml
+        echo "--- проверка патча ---"
+        grep -A4 '^  backend:' $DIR_TESTS/data/docker-compose.yml
+
     - name: Start project
       run: bash $DIR_TESTS/bin/start_project.sh
     - name: Wait for API
       run: |
         for i in $(seq 1 60); do
-          code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1/api/auth/csrf-token || true)
+          code=$(curl -s -m 3 -o /dev/null -w "%{http_code}" http://127.0.0.1/api/auth/csrf-token || true)
           if [ "$code" = "200" ]; then
             echo "API готов, попытка $i"
             exit 0
