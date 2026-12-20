@@ -29,6 +29,3 @@ docker compose up -d --build
 
 ## Автор
 Дмитрий фулстек(расширенный) когорта 53
-
-## Деплой
-https://github.com/Dmitriy-mix/bad-server/rewiew/
