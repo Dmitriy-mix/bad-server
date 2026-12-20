@@ -4,8 +4,17 @@ import { defineConfig } from 'vite';
 import svgr from "vite-plugin-svgr";
 import tsconfigPaths from 'vite-tsconfig-paths';
 
-// https://vitejs.dev/config/
+const projectRoot = resolve(__dirname);
+
 export default defineConfig({
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:18018',
+        changeOrigin: true,
+      },
+    },
+  },
   plugins: [ svgr(), react(), tsconfigPaths({root: __dirname})],
   resolve: {
     alias: {
@@ -14,18 +23,17 @@ export default defineConfig({
     }
   },
   build: {
-    assetsInlineLimit:0,
+    assetsInlineLimit: 0,
   },
   css: {
     preprocessorOptions: {
       scss: {
+        loadPaths: [projectRoot],
         additionalData: `
-          @use "./src/scss/variables" as *;
-          @use "./src/scss/mixins";
+          @use "src/scss/variables" as *;
+          @use "src/scss/mixins";
         `,
       },
-
     }
   },
-
 })

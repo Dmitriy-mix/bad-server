@@ -12,7 +12,14 @@ export default function LogoutPage() {
         e.preventDefault()
         logoutUser()
             .unwrap()
-            .then(() => resetUser())
+            .then(() => {
+                navigate('/login', { replace: true, state: null })
+                resetUser()
+            })
+            .catch(() => {
+                navigate('/login', { replace: true, state: null })
+                resetUser()
+            })
     }
 
     return (

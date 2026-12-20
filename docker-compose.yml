@@ -29,6 +29,8 @@ services:
     restart: always
     build:
       context: backend
+      args:
+        NPM_REGISTRY: https://registry.npmmirror.com
     env_file:
       - backend/.env
     volumes:

@@ -45,6 +45,8 @@ import 'react-toastify/dist/ReactToastify.css'
 import { PersistGate } from 'redux-persist/integration/react'
 import AdminCustomerDetail from '../admin/admin-customer-detail'
 import ProfileOrderDetail from '../profile/profile-order-detail'
+import { useSelector } from '@store/hooks'
+import { userSelectors } from '@slices/user'
 
 const App = () => (
     <BrowserRouter>
@@ -72,6 +74,7 @@ const RouteComponent = () => {
 
     const locationState = location.state as { background?: Location }
     const background = locationState && locationState.background
+    const user = useSelector(userSelectors.getUser)
 
     return (
         <>
@@ -155,11 +158,11 @@ const RouteComponent = () => {
                         element={<OrderAddress />}
                     />
                     <Route
-                        path={AppRoute.OrderAddress}
+                        path={AppRoute.OrderContacts}
                         element={<OrderContacts />}
                     />
                     <Route
-                        path={AppRoute.OrderAddress}
+                        path={AppRoute.OrderSuccess}
                         element={<OrderSuccess />}
                     />
                 </Route>
@@ -170,11 +173,13 @@ const RouteComponent = () => {
                     <Route
                         path={AppRoute.Logout}
                         element={
-                            <ProtectedRoute>
-                                <Modal onClose={handleModalClose(-1)}>
-                                    <LogoutPage />
-                                </Modal>
-                            </ProtectedRoute>
+                            user ? (
+                                <ProtectedRoute>
+                                    <Modal onClose={handleModalClose(-1)}>
+                                        <LogoutPage />
+                                    </Modal>
+                                </ProtectedRoute>
+                            ) : null
                         }
                     />
                     <Route
