@@ -42,7 +42,14 @@ services:
     networks:
       - internal
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/api/product"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
 
   server:
     build:
@@ -53,8 +60,10 @@ services:
       - frontend:/var/app
       - public:/var/public
     depends_on:
-      - frontend
-      - backend
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_completed_successfully
     networks:
       - internal
 
