@@ -36,20 +36,12 @@ services:
     volumes:
       - ./backend/src:/app/src
       - public:/app/src/public
-      - /app/node_modules
     ports:
       - "127.0.0.1:3000:3000"
     networks:
       - internal
     depends_on:
-      mongo:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/api/product"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-      start_period: 10s
+      - mongo
 
   server:
     build:
@@ -60,10 +52,8 @@ services:
       - frontend:/var/app
       - public:/var/public
     depends_on:
-      backend:
-        condition: service_healthy
-      frontend:
-        condition: service_completed_successfully
+      - frontend
+      - backend
     networks:
       - internal
 
