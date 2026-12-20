@@ -24,9 +24,9 @@ jobs:
         UPLOAD_PATH=images
         UPLOAD_PATH_TEMP=temp
         ORIGIN_ALLOW=http://127.0.0.1
-        AUTH_ACCESS_TOKEN_SECRET=${{ secrets.AUTH_ACCESS_TOKEN_SECRET }}
-        AUTH_REFRESH_TOKEN_SECRET=${{ secrets.AUTH_REFRESH_TOKEN_SECRET }}
-        CSRF_SECRET=${{ secrets.CSRF_SECRET }}
+        AUTH_ACCESS_TOKEN_SECRET=$(openssl rand -hex 32) \
+        AUTH_REFRESH_TOKEN_SECRET=$(openssl rand -hex 32) \
+        CSRF_SECRET=$(openssl rand -hex 32) \
         AUTH_ACCESS_TOKEN_EXPIRY=10y
         AUTH_REFRESH_TOKEN_EXPIRY=10y
         EOF
@@ -62,9 +62,12 @@ jobs:
       if: always()
       run: |
         docker ps -a
+        echo "--- env файла на хосте (только счётчики) ---"
+        grep -c '^AUTH_ACCESS_TOKEN_SECRET=..*' backend/.env || echo "EMPTY in host file"
+        grep -c '^CSRF_SECRET=..*' backend/.env || echo "EMPTY in host file"
+        echo "--- переменные внутри контейнера ---"
+        docker exec bad-server-backend-1 sh -c 'printenv | grep -E "^(AUTH_ACCESS|AUTH_REFRESH|CSRF)" | sed "s/=.*/=<задана>/"' || echo "НЕТ переменных в контейнере"
         echo "--- backend logs ---"
         docker logs --tail 120 $(docker ps -aq --filter name=backend) 2>&1
-        echo "--- env inside backend container ---"
-        docker exec bad-server-backend-1 sh -c 'ls -la /app/.env 2>/dev/null; grep -c "^AUTH_ACCESS_TOKEN_SECRET=..*" /app/.env 2>/dev/null || echo "no .env or secret missing in container"' || true
     - name: Run tests
       run: bash $DIR_TESTS/bin/run.sh
