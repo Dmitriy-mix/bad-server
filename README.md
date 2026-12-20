@@ -24,7 +24,6 @@ docker compose up -d --build
 
 Если порт 80 занят, задайте другой, например `BAD_SERVER_HTTP_PORT=18018 docker compose up -d`, и откройте http://localhost:18018/.
 
-
 ## Ссылка на репозиторий
  https://github.com/Dmitriy-mix/bad-server
 
