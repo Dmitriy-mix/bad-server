@@ -24,9 +24,9 @@ jobs:
         UPLOAD_PATH=images
         UPLOAD_PATH_TEMP=temp
         ORIGIN_ALLOW=http://127.0.0.1
-        AUTH_ACCESS_TOKEN_SECRET=$(openssl rand -hex 32) \
-        AUTH_REFRESH_TOKEN_SECRET=$(openssl rand -hex 32) \
-        CSRF_SECRET=$(openssl rand -hex 32) \
+        AUTH_ACCESS_TOKEN_SECRET=$(openssl rand -hex 32)
+        AUTH_REFRESH_TOKEN_SECRET=$(openssl rand -hex 32)
+        CSRF_SECRET=$(openssl rand -hex 32)
         AUTH_ACCESS_TOKEN_EXPIRY=10y
         AUTH_REFRESH_TOKEN_EXPIRY=10y
         EOF
@@ -34,9 +34,9 @@ jobs:
         VITE_API_ORIGIN=/api
         EOF
         echo "--- проверка env ---"
-        grep -c '^AUTH_ACCESS_TOKEN_SECRET=..*' backend/.env || echo "access secret EMPTY"
-        grep -c '^AUTH_REFRESH_TOKEN_SECRET=..*' backend/.env || echo "refresh secret EMPTY"
-        grep -c '^CSRF_SECRET=..*' backend/.env || echo "csrf secret EMPTY"
+        grep -q '^AUTH_ACCESS_TOKEN_SECRET=..*' backend/.env && echo "access OK" || echo "access EMPTY"
+        grep -q '^AUTH_REFRESH_TOKEN_SECRET=..*' backend/.env && echo "refresh OK" || echo "refresh EMPTY"
+        grep -q '^CSRF_SECRET=..*' backend/.env && echo "csrf OK" || echo "csrf EMPTY"
         wc -l backend/.env
     - name: Use Node.js 18.x
       uses: actions/setup-node@v4
